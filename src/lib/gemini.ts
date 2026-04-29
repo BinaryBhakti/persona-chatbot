@@ -8,19 +8,30 @@ if (!process.env.GEMINI_API_KEY) {
 
 const client = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
 
-// Models tried in order. If a model returns 429 (quota exhausted) we fall
-// through to the next. Order is "most generous free quota" first.
+// Models tried in order. We fall through to the next on:
+//   - 429 quota / rate-limit
+//   - 404 / "not found" — model has been retired
+//   - "deprecated" / "unsupported" / "no longer" / "unavailable" messages
+//
+// Strategy: lead with the *-latest aliases so we auto-track whatever Google
+// currently points free-tier traffic at (today: 3.1 flash-lite, 3 flash).
+// Then fall back to explicit older versions whose daily quota resets, so a
+// burst on the latest models doesn't kill the app.
 const MODEL_FALLBACK_CHAIN = [
-  "gemini-2.5-flash-lite",
-  "gemini-2.0-flash-lite",
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
+  "gemini-flash-lite-latest",
   "gemini-flash-latest",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
 ];
 
-function isQuotaError(err: unknown): boolean {
+function isRecoverableModelError(err: unknown): boolean {
   const e = err as { status?: number; message?: string };
-  return e?.status === 429 || /quota|rate/i.test(e?.message ?? "");
+  const status = e?.status;
+  const msg = e?.message ?? "";
+  if (status === 429 || status === 404) return true;
+  return /quota|rate.?limit|not found|unsupported|deprecat|no longer|unavailable/i.test(
+    msg
+  );
 }
 
 export async function callGemini(
@@ -48,9 +59,9 @@ export async function callGemini(
       return text;
     } catch (err) {
       lastError = err;
-      if (isQuotaError(err)) {
+      if (isRecoverableModelError(err)) {
         console.warn(
-          `[gemini] ${modelName} quota exhausted, trying next model...`
+          `[gemini] ${modelName} unavailable (quota/retired/unsupported) — falling back...`
         );
         continue;
       }
