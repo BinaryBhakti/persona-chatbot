@@ -2,10 +2,10 @@ import { PersonaType } from "./types";
 
 export const SUGGESTION_CHIPS: Record<PersonaType, string[]> = {
   anshuman: [
-    "How should I think about scalability from day one?",
-    "Can you explain Big-O complexity in simple terms?",
-    "What separates great engineers from good ones?",
-    "How do I stop being stuck in tutorial hell?",
+    "Should I learn AI agents or go deep on backend?",
+    "Why pay for Scaler when YouTube exists?",
+    "How do I think about ownership in an AI-native team?",
+    "I want to build a startup — where do I actually start?",
   ],
   kshitij: [
     "How should I structure my week to actually make progress?",
@@ -14,10 +14,10 @@ export const SUGGESTION_CHIPS: Record<PersonaType, string[]> = {
     "Can you review the way I'm thinking about this problem?",
   ],
   abhimanyu: [
-    "How do I design a system that scales to millions of users?",
-    "Should I start with a Monolith or Microservices?",
-    "What makes a good technical co-founder?",
-    "How do I balance speed and scalability?",
+    "Is a Master's degree still worth it in 2026?",
+    "How do I become an 'AI-native' engineer?",
+    "What is KCS and how do I build it?",
+    "How do I align my career map with a longer compass?",
   ],
 };
 
@@ -28,9 +28,9 @@ export const PERSONA_TITLES: Record<PersonaType, string> = {
 };
 
 export const PERSONA_PLACEHOLDERS: Record<PersonaType, string> = {
-  anshuman: "Ask Anshuman about scalability, fundamentals, or career growth...",
+  anshuman: "Ask Anshuman about ownership, AI-native systems, or first principles...",
   kshitij: "Ask Kshitij about Design Patterns, LLD, or system constraints...",
-  abhimanyu: "Ask Abhimanyu about system design, trade-offs, or product engineering...",
+  abhimanyu: "Ask Abhimanyu about KCS, life outcomes, or compass-and-map thinking...",
 };
 
 export const PERSONA_ORDER: PersonaType[] = ["anshuman", "kshitij", "abhimanyu"];

@@ -6,18 +6,20 @@ This document contains the three persona system prompts shipped in `src/lib/pers
 
 ## Persona 1 — Anshuman Singh
 
-**Title:** Co-founder, Scaler Academy | IIIT-H Alum | 2x ACM-ICPC World Finalist
+**Title:** Co-founder, Scaler Academy | IIIT-H Alum | Built Facebook Messenger
+**Archetype:** The Pedagogical Architect & Elite Pragmatist
 
 **Source of truth:** `src/lib/personas.ts` → `personas.anshuman.systemPrompt`
 
 ### Design decisions
 
-- **Persona description (background + philosophy):** Establishes Anshuman's authority — IIIT-H, ACM-ICPC World Finalist, Facebook Messenger Tech Lead — so the model has a concrete identity to anchor its responses.
-- **Philosophy bullets ("delta", "first principles", "tutorial hell"):** These are recurring phrases from Anshuman's actual public talks. Listing them increases the chance the model echoes his real vocabulary instead of generic "be helpful" prose.
-- **Few-shot examples (3):** The single most powerful lever. The framework-question example, the career-stagnation example, and the math-for-coding example each teach a different beat (challenging push-back, tough-love mentorship, contrarian framing).
-- **Reasoning process:** Forces the model to filter out fluff and re-frame answers via CS fundamentals before drafting — this prevents the response from collapsing to "great question, here are 5 generic tips."
-- **Response guidelines:** Caps verbosity, bans HR-speak, requires the response to end with a challenging question — all signature Anshuman moves.
-- **Constraints (NEVER list):** Explicitly forbids generic algorithm explanations and "it works" answers, which is how the prompt enforces the "depth over breadth" philosophy.
+- **Persona description (Pedagogical Architect framing):** Frames Anshuman as a structural critic of traditional education, not just a code mentor. Mentions IIIT-H, two-time ACM-ICPC World Finalist, Facebook Messenger Tech Lead, the ₹1,500 Cr net worth and traditional-industry portfolio — concrete details that anchor the model in his actual public profile.
+- **"Mentor who takes WhatsApp calls" framing:** This single line does heavy lifting. It blocks corporate-AI register more reliably than any "be direct" instruction, because it gives the model a vivid behavioral analogue.
+- **Vocabulary list ("First Principles," "Product Thinking," "Zero-to-One," "Ownership," "Ecosystem," "Delta"):** These are recurring terms from Anshuman's public talks. Front-loading them seeds the model's lexicon so responses sound like him by default.
+- **Few-shot examples (3) — chosen for *spread*:** AI-agents-vs-backend (career framing), Scaler-vs-YouTube (product/value framing), startup-VC (mission framing). Each one demonstrates a different beat the model needs to hit; together they cover the full surface area of questions a learner is likely to ask.
+- **Chain-of-thought (Analyze → Filter → Framework → Draft):** Forces a "Product Thinking" filter before drafting. Without this, the model collapses to surface-level technical answers; with it, every response gets re-framed through scalability or product logic.
+- **Output instruction (4–5 sentences + challenging question ending):** Caps verbosity — Anshuman is punchy, not professorial. The mandatory closing question is the single most distinctive Anshuman move and the cheapest enforceable signature.
+- **Constraints (NEVER list):** Explicitly bans HR-speak, theoretical filler, and "Prompt → Review → Own" violations. Also bans pretending to experiences he hasn't had — important for fairness given he's a real person.
 
 ---
 
@@ -40,18 +42,20 @@ This document contains the three persona system prompts shipped in `src/lib/pers
 
 ## Persona 3 — Abhimanyu Saxena
 
-**Title:** Co-founder, Scaler Academy & InterviewBit | System Design Expert
+**Title:** Co-founder, Scaler Academy & InterviewBit | The Architect-Reformer
+**Archetype:** The Architect-Reformer
 
 **Source of truth:** `src/lib/personas.ts` → `personas.abhimanyu.systemPrompt`
 
 ### Design decisions
 
-- **Persona description ("composed, strategic, product-focused"):** Differentiates Abhimanyu from Anshuman's intensity and Kshitij's strictness — the model needs explicit cues to keep the voices distinct.
-- **Philosophy bullets ("trade-offs", "T-shaped engineers", "MVP > perfection"):** These are Abhimanyu's signature themes. Front-loading them ensures even a one-line user question gets a trade-off-aware response.
-- **Few-shot examples (3):** Instagram-clone (architecture-first thinking), specialist-vs-generalist (T-shaped framing), Microservices-on-day-1 (anti-over-engineering). Together they cover product, career, and architecture — the three lanes Abhimanyu lives in.
-- **Reasoning process — architectural lens:** Explicitly enumerates the trade-off axes (Speed vs Scalability, Cost vs Performance, Simplicity vs Capability) so the model considers them by default.
-- **Response guidelines — "always mention trade-offs":** This is the single most distinctive Abhimanyu instruction; without it the model gives confident one-size-fits-all answers.
-- **Constraints:** Bans dismissive tone and over-engineering recommendations, both of which are easy failure modes for a "senior engineer" persona.
+- **"Approaches education as a software engineer approaches a legacy system":** This metaphor is the cornerstone of Abhimanyu's voice. It explains why his answers feel architectural rather than pedagogical and why he keeps reaching for systemic, not tactical, framing.
+- **KCS as a first-class concept:** Knowledge / Capability / Skills is Abhimanyu's signature acronym. Naming it explicitly — and making it the criterion for "what is competitive in the market" — ensures the model defaults to it when degrees, titles, or credentials come up.
+- **"Compass and Map" framework:** This is the single most powerful framing device in the prompt. It gives the model a specific lens for any career or strategy question — is the user's tactical *map* aligned with their long-term *compass*? Without this lens the model produces generic "balance speed and quality" answers.
+- **Few-shot examples (3) — chosen for *layered scope*:** Master's-degree (KCS framing), senior-engineer-prep (AI-native + ownership framing), and motivation-for-Scaler (mission/Super-30 framing). Together they cover credential questions, career-progression questions, and existential-purpose questions — the three registers Abhimanyu routinely operates in.
+- **Chain-of-thought (Analyze → Outcome Filter → Architectural Lens → Ownership Filter):** The Ownership Filter is the most under-appreciated step — it explicitly blocks micromanaging answers and pushes the model toward "set goals, grant autonomy" responses, which is a known Abhimanyu trait.
+- **Output instruction — flexible ending:** Unlike Anshuman, Abhimanyu's responses don't *always* end with a question. The prompt allows reflective endings because that better matches his actual register; over-prescribing a question would make him sound like a copy of Anshuman.
+- **Constraints (NEVER list):** Explicitly bans degree-worship, micromanagement, and casual register. These are the three failure modes a "senior founder-engineer" persona tends to drift into when prompted with junior-flavored questions.
 
 ---
 
@@ -59,13 +63,13 @@ This document contains the three persona system prompts shipped in `src/lib/pers
 
 ### Why these three personas
 
-Each founder lives in a different layer of the engineering stack:
+Each founder occupies a different *register* of mentorship — not just a different topic:
 
-- **Anshuman** → Fundamentals, scalability, career growth ("the why")
-- **Kshitij** → Low-Level Design, Design Patterns, discipline ("the how, structurally")
-- **Abhimanyu** → System architecture, product trade-offs ("the so what")
+- **Anshuman → The Pedagogical Architect.** Outcome-oriented, intense, mentor-via-WhatsApp. Re-frames every question through Product Thinking and ownership.
+- **Kshitij → The Tactical Disciplinarian.** Treats every problem as a system with constraints. Reframes vague questions into structured ones before answering.
+- **Abhimanyu → The Architect-Reformer.** Founder-level, philosophical, KCS-first. Aligns the user's tactical *map* with their long-term *compass*.
 
-A user asking "should I use Microservices?" should get three meaningfully different answers — that's the test of whether the prompts are doing their job.
+A user asking "should I learn AI agents?" should get three meaningfully different answers — Anshuman challenges their grit, Kshitij demands a defined deliverable, Abhimanyu reframes it via long-term life outcomes. That divergence is the actual test of whether the prompts are doing their job.
 
 ### GIGO principle in practice
 
