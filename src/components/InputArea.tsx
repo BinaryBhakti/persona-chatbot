@@ -1,34 +1,40 @@
 "use client";
 
-import {
-  KeyboardEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { PersonaType } from "@/lib/types";
 import { PERSONA_PLACEHOLDERS } from "@/lib/constants";
-import SuggestionChips from "./SuggestionChips";
+import { personaTheme } from "@/lib/personaTheme";
 
 interface Props {
   activePersona: PersonaType;
   isLoading: boolean;
-  hasMessages: boolean;
   onSendMessage: (message: string) => void;
+  externalValue?: string;
+  onConsumeExternal?: () => void;
 }
 
 export default function InputArea({
   activePersona,
   isLoading,
-  hasMessages,
   onSendMessage,
+  externalValue,
+  onConsumeExternal,
 }: Props) {
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const t = personaTheme[activePersona];
 
   useEffect(() => {
     setValue("");
   }, [activePersona]);
+
+  useEffect(() => {
+    if (externalValue !== undefined && externalValue !== "") {
+      setValue(externalValue);
+      onConsumeExternal?.();
+      requestAnimationFrame(() => textareaRef.current?.focus());
+    }
+  }, [externalValue, onConsumeExternal]);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -36,11 +42,6 @@ export default function InputArea({
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [value]);
-
-  const handleSelectSuggestion = (text: string) => {
-    setValue(text);
-    textareaRef.current?.focus();
-  };
 
   const handleSubmit = () => {
     if (isLoading) return;
@@ -57,18 +58,14 @@ export default function InputArea({
     }
   };
 
-  return (
-    <div className="border-t border-gray-200 bg-white">
-      <div className="mx-auto w-full max-w-3xl px-4 py-3 sm:py-4 flex flex-col gap-3">
-        {!hasMessages && (
-          <SuggestionChips
-            persona={activePersona}
-            onSelect={handleSelectSuggestion}
-            disabled={isLoading}
-          />
-        )}
+  const canSend = !isLoading && value.trim().length > 0;
 
-        <div className="flex items-end gap-2">
+  return (
+    <div className="border-t border-line bg-surface">
+      <div className="mx-auto w-full max-w-2xl px-4 sm:px-8 py-4">
+        <div
+          className="group flex items-end gap-2 rounded-2xl border border-line bg-canvas px-3 py-2 transition-colors focus-within:border-ink/20 focus-within:bg-white"
+        >
           <textarea
             ref={textareaRef}
             value={value}
@@ -77,27 +74,26 @@ export default function InputArea({
             disabled={isLoading}
             placeholder={PERSONA_PLACEHOLDERS[activePersona]}
             rows={1}
-            className="flex-1 resize-none rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm sm:text-base text-gray-900 placeholder-gray-400 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200 disabled:bg-gray-50 disabled:cursor-not-allowed"
+            aria-label={`Message ${t.shortName}`}
+            className="flex-1 resize-none bg-transparent px-2 py-2 text-[14.5px] text-ink placeholder-ink-mute focus:outline-none disabled:cursor-not-allowed"
           />
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={isLoading || !value.trim()}
+            disabled={!canSend}
             aria-label="Send message"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-gray-900 text-white px-4 font-medium text-sm hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-all disabled:opacity-25"
+            style={{
+              backgroundColor: canSend ? t.accent : "var(--ink)",
+            }}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="w-5 h-5"
-            >
-              <path d="M3.105 2.289a.75.75 0 00-.826.95l1.414 4.949A.75.75 0 004.42 8.7l7.823 1.118a.2.2 0 010 .395L4.42 11.331a.75.75 0 00-.727.512L2.279 16.79a.75.75 0 00.95.826l14.5-5.5a.75.75 0 000-1.4l-14.624-5.427z" />
+            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor">
+              <path d="M3.4 2.7a.9.9 0 00-1.2 1.1l1.7 5.3a.7.7 0 00.55.48l7.9 1.13a.18.18 0 010 .36l-7.9 1.13a.7.7 0 00-.55.48l-1.7 5.3a.9.9 0 001.2 1.1l14.7-7.05a.9.9 0 000-1.62L3.4 2.7z" />
             </svg>
           </button>
         </div>
-        <p className="text-[11px] text-gray-400 text-center sm:text-left">
-          Press Enter to send · Shift+Enter for a new line
+        <p className="mt-2 px-2 text-[10.5px] uppercase tracking-[0.18em] text-ink-mute">
+          Enter to send · Shift + Enter for newline
         </p>
       </div>
     </div>

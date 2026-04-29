@@ -2,90 +2,105 @@
 
 import { PersonaType } from "@/lib/types";
 import { personas } from "@/lib/personas";
+import { personaTheme } from "@/lib/personaTheme";
+import PersonaAvatar from "./PersonaAvatar";
 
 interface Props {
   activePersona: PersonaType;
   isLoading: boolean;
-  onBack?: () => void;
+  onMenu?: () => void;
   onClear?: () => void;
-}
-
-const accent: Record<PersonaType, string> = {
-  anshuman: "bg-red-500",
-  kshitij: "bg-violet-500",
-  abhimanyu: "bg-cyan-500",
-};
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("");
 }
 
 export default function ChatHeader({
   activePersona,
   isLoading,
-  onBack,
+  onMenu,
   onClear,
 }: Props) {
   const p = personas[activePersona];
-  const firstName = p.name.split(" ")[0];
+  const t = personaTheme[activePersona];
 
   return (
-    <header className="flex items-center gap-3 border-b border-gray-200 bg-[#f0f2f5] px-3 sm:px-4 py-2.5">
-      {onBack && (
+    <header className="flex items-center gap-3 border-b border-line bg-surface px-4 sm:px-6 py-3.5">
+      {onMenu && (
         <button
           type="button"
-          onClick={onBack}
-          className="md:hidden -ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-200"
-          aria-label="Back to chats"
+          onClick={onMenu}
+          className="md:hidden -ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-line-soft"
+          aria-label="Open menu"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            className="h-5 w-5"
-          >
+          <svg viewBox="0 0 20 20" className="h-4.5 w-4.5">
             <path
-              fillRule="evenodd"
-              d="M12.79 5.23a.75.75 0 010 1.06L9.06 10l3.73 3.71a.75.75 0 11-1.06 1.06l-4.25-4.24a.75.75 0 010-1.06l4.25-4.24a.75.75 0 011.06 0z"
-              clipRule="evenodd"
+              d="M3 6h14M3 10h14M3 14h14"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              fill="none"
             />
           </svg>
         </button>
       )}
 
-      <span
-        className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-white text-sm font-semibold ${accent[activePersona]}`}
-        aria-hidden
-      >
-        {initials(p.name)}
-      </span>
+      <PersonaAvatar persona={activePersona} size="md" />
 
-      <div className="flex-1 min-w-0">
-        <p className="truncate text-sm font-semibold text-gray-900">{p.name}</p>
-        <p className="truncate text-[11px] text-gray-500">
+      <div className="min-w-0 flex-1">
+        <p className="font-serif-display truncate text-[20px] leading-tight text-ink">
+          {p.name}
+        </p>
+        <p className="mt-0.5 flex items-center gap-2 text-[11.5px] text-ink-soft">
           {isLoading ? (
-            <span className="italic text-emerald-600">{firstName} is typing…</span>
+            <span className="flex items-center gap-1.5" style={{ color: t.accent }}>
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: t.accent }}
+              />
+              {t.shortName} is composing…
+            </span>
           ) : (
-            p.title
+            <>
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: t.accent }}
+              />
+              <span className="truncate">{t.role}</span>
+            </>
           )}
         </p>
       </div>
 
-      {onClear && (
+      <div className="flex items-center gap-1">
+        {onClear && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] text-ink-soft hover:bg-line-soft"
+            title="Clear this conversation"
+          >
+            <svg viewBox="0 0 20 20" className="h-3.5 w-3.5">
+              <path
+                d="M5 6h10M8 6V4.5A1.5 1.5 0 019.5 3h1A1.5 1.5 0 0112 4.5V6m-5 0v9a1.5 1.5 0 001.5 1.5h3A1.5 1.5 0 0013 15V6"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
+            Clear
+          </button>
+        )}
         <button
           type="button"
-          onClick={onClear}
-          className="ml-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200"
-          aria-label="Clear this conversation"
-          title="Clear this conversation"
+          aria-label="More"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-line-soft"
         >
-          Clear
+          <svg viewBox="0 0 20 20" className="h-4 w-4">
+            <circle cx="10" cy="5" r="1.4" fill="currentColor" />
+            <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+            <circle cx="10" cy="15" r="1.4" fill="currentColor" />
+          </svg>
         </button>
-      )}
+      </div>
     </header>
   );
 }

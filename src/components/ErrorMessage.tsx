@@ -8,13 +8,14 @@ interface Props {
 
 export default function ErrorMessage({ error, onDismiss, onRetry }: Props) {
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-      <span className="flex-1">{error}</span>
-      <div className="flex gap-2">
+    <div className="flex items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-[13px] text-ink shadow-[0_1px_0_rgba(0,0,0,0.03)]">
+      <span className="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-anshuman" />
+      <span className="flex-1 leading-relaxed">{error}</span>
+      <div className="flex shrink-0 gap-1">
         {onRetry && (
           <button
             onClick={onRetry}
-            className="rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
+            className="rounded-full bg-ink px-3 py-1 text-[11.5px] font-medium text-white hover:opacity-90"
           >
             Retry
           </button>
@@ -22,7 +23,7 @@ export default function ErrorMessage({ error, onDismiss, onRetry }: Props) {
         {onDismiss && (
           <button
             onClick={onDismiss}
-            className="rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+            className="rounded-full px-3 py-1 text-[11.5px] text-ink-soft hover:bg-line-soft"
           >
             Dismiss
           </button>
